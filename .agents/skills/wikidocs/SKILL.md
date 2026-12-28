@@ -23,6 +23,9 @@ to interact with the WikiDocs `/napi` API (`https://wikidocs.net/napi`).
 
 ## 2. Critical Safety Rules
 
+0. **Mandatory Review Before Any Push or Publish (Strict)**:
+   - **WikiDocs writes**: Never execute `create-page`, `update-page` (without `--dry-run`), `renumber-pages --apply`, `create-blog`, `update-blog` (without `--dry-run`), `upload-page-image`, or `upload-blog-image` until the user has reviewed the full draft or `--dry-run` diff and explicitly approved.
+   - **Git pushes**: Never execute `git push` until the user has reviewed the modified files/diff and explicitly approved.
 1. **Create vs. Update**:
    - Use `create-page` ONLY to add a new page (`PUT /napi/pages/-1/`).
    - Use `update-page` ONLY for a verified existing `page_id` (`PUT /napi/pages/{page_id}/`).
