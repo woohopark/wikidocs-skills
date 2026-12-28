@@ -29,9 +29,10 @@ to interact with the WikiDocs `/napi` API (`https://wikidocs.net/napi`).
    - Never guess or invent a `page_id` if an operation was interrupted.
 2. **Always Pass Full Content on Update**:
    - `update-page` replaces the full `content` string (it does not accept `old_str`/`new_str` patches). Always inspect the existing page with `get-page` first, build the complete updated markdown (write to a temp file and pass `--content-file` for multi-line markdown), and pass `--dry-run` first when making substantial edits.
-3. **WikiDocs Book Formatting**:
+3. **WikiDocs Book Formatting & Draft Template**:
    - Book pages and blog posts use different rendering rules.
    - Before writing or editing any **book page**, read `.agents/skills/wikidocs/references/formatting_guide.md` (or run `wikidocs_cli.py formatting-guide`) and run `validate-content` on the draft markdown before uploading.
+   - When drafting new pages for **LLM Quick Flow (`book_id: 20690`)**, follow `.agents/skills/wikidocs/references/llm_quick_flow_template.md` as the default draft structure and tone.
 4. **Bulk Renumbering**:
    - `renumber-pages` runs in **dry-run mode by default** and prints unified diffs. Always show the dry-run plan/diff to the user and get confirmation before running with `--apply`.
 5. **Global Page IDs**:

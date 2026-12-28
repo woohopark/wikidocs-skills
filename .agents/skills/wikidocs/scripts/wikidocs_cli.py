@@ -724,10 +724,21 @@ def _read_text_arg(text: Optional[str], file_path: Optional[str]) -> Optional[st
     return text
 
 
-def cmd_list_books(_args: argparse.Namespace) -> Dict[str, Any]:
-    res = make_api_request("GET", "/books/")
+def cmd_list_books(args: argparse.Namespace) -> Dict[str, Any]:
+    page = getattr(args, "page", 1)
+    endpoint = "/books/" if page == 1 else f"/books/?page={page}"
+    res = make_api_request("GET", endpoint)
     if isinstance(res, dict) and "error" in res:
         return res
+    if isinstance(res, dict) and "items" in res:
+        books = res.get("items") or []
+        return {
+            "books": books,
+            "total_count": res.get("total", len(books)),
+            "page": res.get("page", page),
+            "page_size": res.get("page_size", len(books)),
+            "has_next": res.get("has_next", False),
+        }
     books = res if isinstance(res, list) else []
     return {"books": books, "total_count": len(books)}
 
@@ -1101,6 +1112,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     # Book commands
     p = sub.add_parser("list-books", help="내 위키독스 책 목록 조회")
+    p.add_argument("--page", type=int, default=1)
     p.set_defaults(func=cmd_list_books)
 
     p = sub.add_parser("book-info", help="특정 책 기본 정보 조회 및 캐시 저장")

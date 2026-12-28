@@ -174,6 +174,21 @@ class WikiDocsCliTests(unittest.TestCase):
             self.assertIn("-원래 내용", res["diff"])
             self.assertIn("+수정 내용", res["diff"])
 
+    def test_list_books_handles_paginated_dict_response(self) -> None:
+        fake_response = {
+            "items": [{"id": 20690, "subject": "LLM Quick Flow", "open_yn": "Y"}],
+            "total": 1,
+            "page": 1,
+            "page_size": 20,
+            "has_next": False,
+        }
+        with mock.patch.object(cli, "make_api_request", return_value=fake_response):
+            args = cli.build_parser().parse_args(["list-books"])
+            res = cli.cmd_list_books(args)
+            self.assertEqual(res["total_count"], 1)
+            self.assertEqual(res["books"][0]["id"], 20690)
+            self.assertFalse(res["has_next"])
+
 
 if __name__ == "__main__":
     unittest.main()
